@@ -4,6 +4,7 @@ const {execSync, spawn} = require('child_process');
 const notifier = require('node-notifier');
 
 const CONFIG_PATH = path.join(__dirname, 'config.csv');
+const iconPath = path.join(__dirname, 'process-memory-usage-monitor-icon.png');
 const LOG_DIR = path.join(__dirname, 'logs');
 const CHECK_INTERVAL_MS = 60 * 1000;
 
@@ -132,6 +133,7 @@ function sendAlert(title, message) {
         title: title,
         message: message,
         appID: 'MemoryMonitor',
+        icon: fs.existsSync(iconPath) ? iconPath : undefined,
     },
       (err, resp) => {
         if (err) {
@@ -141,7 +143,7 @@ function sendAlert(title, message) {
                 try {
                     const psCmd = `
                         [Windows.UI.Notifications.ToastNotificationManager, Windows.UI.Notifications, ContentType = WindowsRuntime] | Out-Null
-                        $template = [Windows.UI.Notifications.ToastTemplateType]::ToastText02
+                        $template = [Windows.UI.Notifications.ToastText02]
                         $xml = [Windows.UI.Notifications.ToastNotificationManager]::GetTemplateContent($template)
                         $textNodes = $xml.GetElementsByTagName("text")
                         $textNodes[0].AppendChild($xml.CreateTextNode("${title}")) | Out-Null
