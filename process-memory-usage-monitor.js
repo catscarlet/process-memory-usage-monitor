@@ -182,22 +182,44 @@ async function runCheck() {
     try {
         const rules = loadConfig();
         const procs = await getProcessList();
+
+        const groupMap = new Map();
+        for (const p of procs) {
+            const key = p.name.toLowerCase();
+            if (!groupMap.has(key)) {
+                groupMap.set(key, {
+                    origName: p.name,
+                    totalMem: 0,
+                    pids: [],
+                });
+            }
+            const g = groupMap.get(key);
+            g.totalMem += p.memBytes;
+            g.pids.push(p.pid);
+        }
+
         for (const rule of rules) {
-            const matched = procs.filter(p => p.name.toLowerCase() === rule.procName.toLowerCase());
-            if (matched.length === 0) {
+            const ruleKey = rule.procName.toLowerCase();
+            const group = groupMap.get(ruleKey);
+
+            if (!group) {
                 appendLog(rule.procName, null, 0, rule.limitBytes, false);
                 continue;
             }
-            for (const p of matched) {
-                const over = p.memBytes > rule.limitBytes;
-                appendLog(p.name, p.pid, p.memBytes, rule.limitBytes, over);
-                if (over) {
-                    const msg = `进程 ${p.name} (pid ${p.pid}) 内存 ${formatMemoryForWarning(p.memBytes)} 超过阈值 ${formatMemoryForWarning(rule.limitBytes)}`;
-                    console.log('[ALERT]', msg);
-                    sendAlert('内存超限警告', msg);
-                }
+
+            const pidDisplay = `(${group.pids.join(',')})`;
+            const totalMem = group.totalMem;
+            const isOver = totalMem > rule.limitBytes;
+
+            appendLog(rule.procName, pidDisplay, totalMem, rule.limitBytes, isOver);
+
+            if (isOver) {
+                const msg = `进程 ${rule.procName} ${pidDisplay} 总内存 ${formatMemoryForWarning(totalMem)} 超过阈值 ${formatMemoryForWarning(rule.limitBytes)}`;
+                console.log('[ALERT]', msg);
+                sendAlert('内存超限警告', msg);
             }
         }
+
     } catch (err) {
         console.error('检查出错：', err.message);
     }
