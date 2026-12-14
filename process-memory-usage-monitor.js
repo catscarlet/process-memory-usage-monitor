@@ -9,7 +9,7 @@ const LOG_DIR = path.join(__dirname, 'logs');
 const CHECK_INTERVAL_MS = 60 * 1000;
 
 const LOCALES = {
-    'zh‑CN': {
+    'zh-CN': {
         monitorStart: '内存监控启动，每分钟检查一次，配置：',
         checkMoment: '[检查时刻]',
         configNotFound: '未找到 config.csv，',
@@ -20,7 +20,7 @@ const LOCALES = {
         readRuleCount: '共读取 {count} 条监控规则：',
         configItemLine: '- 进程：{procName}，阈值：{limit}',
         configEndSep: '==============================\n',
-        alertPrefix: '[ALERT]',
+        alertPrefix: '[警告]',
         memoryOverTitle: '内存超限警告',
         memoryOverMsg: '进程 {procName} {pids}{pidCountTip} 总内存 {totalMem} 超过阈值 {limitMem}',
         procStatusLine: '[状态] 进程：{procName} PIDs:{pids}{pidCountTip} 当前内存:{totalMem} 阈值:{limitMem}',
@@ -33,7 +33,7 @@ const LOCALES = {
         checkError: '检查出错：',
         invalidThreshold: '无效阈值: {str}',
     },
-    'en‑US': {
+    'en-US': {
         monitorStart: 'Memory monitor started, check every minute, config:',
         checkMoment: '[Check Time]',
         configNotFound: 'config.csv not found, ',
@@ -59,13 +59,39 @@ const LOCALES = {
     },
 };
 
-const CURRENT_LOCALE = process.env.MONITOR_LOCALE || 'zh‑CN';
+let CURRENT_LOCALE;
+
+if (Object.hasOwn(process.env, 'LANGUAGE')) {
+    CURRENT_LOCALE = posixToBcp47(process.env.LANGUAGE);
+} else {
+    CURRENT_LOCALE = 'zh-CN';
+}
+
+console.log('CURRENT_LOCALE:');
+console.log(CURRENT_LOCALE);
+
 let localeDict;
 
 if (Object.hasOwn(LOCALES, CURRENT_LOCALE)) {
     localeDict = LOCALES[CURRENT_LOCALE];
 } else {
     localeDict = LOCALES['zh-CN'];
+}
+
+console.log('localeDict:');
+console.log(localeDict);
+
+function posixToBcp47(posixLocale) {
+    if (typeof posixLocale !== 'string') {
+        throw new TypeError('posixLocale must be a string');
+    }
+
+    const base = posixLocale.split('.')[0];
+    const withoutModifier = base.split('@')[0];
+
+    const bcp47 = withoutModifier.replace(/_/g, '-');
+
+    return bcp47;
 }
 
 function t(key, params = {}) {
@@ -231,8 +257,7 @@ function sendAlert(title, message) {
                 }
             }
         }
-    }
-    );
+    });
 
     if (process.platform === 'linux') {
         try {
