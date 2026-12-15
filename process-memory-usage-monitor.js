@@ -108,9 +108,6 @@ function t(key, params = {}) {
     return text;
 }
 
-/**
- * 统一平台判断函数：返回对应平台默认配置行
- */
 function getDefaultConfigLine() {
     const platform = process.platform;
     if (platform === 'win32') {
@@ -141,13 +138,6 @@ function parseMemoryLimit(str) {
     return unit ? num * map[unit] : num;
 }
 
-/**
- * 仅用于警告展示格式化
- * <1024 → 字节
- * >=1024 且 <1024*1024 → K
- * >=1024*1024 → M
- * 不使用G
- */
 function formatMemoryForWarning(bytes) {
     if (bytes < 1024) {
         return `${bytes.toFixed(2)} B`;
@@ -237,7 +227,7 @@ function sendAlert(title, message) {
       (err, resp) => {
         if (err) {
             console.log(t('notifyError'), err.message);
-            // Windows 兜底
+
             if (process.platform === 'win32') {
                 try {
                     const psCmd = `
@@ -270,7 +260,6 @@ function sendAlert(title, message) {
 
 
 async function runCheck() {
-    // 新增：每次检查先打印当前本地时间
     const now = new Date();
     console.log(`${t('checkMoment')} ${now.toLocaleString()}`);
     try {
