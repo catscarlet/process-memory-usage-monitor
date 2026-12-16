@@ -248,14 +248,6 @@ function sendAlert(title, message) {
             }
         }
     });
-
-    if (process.platform === 'linux') {
-        try {
-            spawn('notify-send', [title, message]);
-        } catch (e) {
-            console.log(t('linuxNotifySendFail'), e.message);
-        }
-    }
 }
 
 
