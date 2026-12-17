@@ -289,14 +289,6 @@ async function runCheck() {
             const memStr = formatMemoryForWarning(totalMem);
             const isOver = totalMem > rule.limitBytes;
 
-            console.log(t('procStatusLine', {
-                procName: rule.procName,
-                pids: pidDisplay,
-                pidCountTip,
-                totalMem: memStr,
-                limitMem: limitStr,
-            }));
-
             appendLog(rule.procName, pidDisplay, totalMem, rule.limitBytes, isOver);
 
             if (isOver) {
@@ -307,9 +299,19 @@ async function runCheck() {
                     totalMem: formatMemoryForWarning(totalMem),
                     limitMem: formatMemoryForWarning(rule.limitBytes),
                 });
+
                 console.log(t('alertPrefix'), msg);
                 sendAlert(t('memoryOverTitle'), msg);
-            }
+            } else {
+                const msg = t('procStatusLine', {
+                    procName: rule.procName,
+                    pids: pidDisplay,
+                    pidCountTip,
+                    totalMem: formatMemoryForWarning(totalMem),
+                    limitMem: formatMemoryForWarning(rule.limitBytes),
+                });
+                console.log(msg);
+            };
         }
 
     } catch (err) {
