@@ -131,7 +131,9 @@ function getDefaultConfigLine() {
 function parseMemoryLimit(str) {
     const s = str.trim().toUpperCase();
     const match = s.match(/^(\d+\.?\d*)([GMK])?$/);
-    if (!match) {throw new Error(t('invalidThreshold', {str}));}
+    if (!match) {
+        throw new Error(t('invalidThreshold', {str}));
+    }
     const num = parseFloat(match[1]);
     const unit = match[2];
     const map = {K: 1024, M: 1024 * 1024, G: 1024 * 1024 * 1024};
@@ -173,7 +175,9 @@ function loadConfig() {
 }
 
 function getLogFile() {
-    if (!fs.existsSync(LOG_DIR)) fs.mkdirSync(LOG_DIR, {recursive: true});
+    if (!fs.existsSync(LOG_DIR)) {
+        fs.mkdirSync(LOG_DIR, {recursive: true});
+    }
     const d = new Date().toISOString().split('T')[0];
     return path.join(LOG_DIR, `${d}.csv`);
 }
@@ -193,7 +197,9 @@ async function getProcessList() {
         const rows = out.trim().split(/\r?\n/);
         for (const r of rows) {
             const parts = r.match(/"([^"]+)","([^"]+)","[^"]+","[^"]+","([^"]+)"/);
-            if (!parts) continue;
+            if (!parts) {
+                continue;
+            }
             const name = parts[1];
             const pid = parts[2];
             const memStr = parts[3].replace(/[ ,K]/g, '');
@@ -205,7 +211,9 @@ async function getProcessList() {
         const rows = out.trim().split('\n');
         for (const r of rows) {
             const cols = r.trim().split(/\s+/);
-            if (cols.length < 3) continue;
+            if (cols.length < 3) {
+                continue;
+            }
             const name = cols[0];
             const pid = cols[1];
             const rssKb = parseInt(cols[2], 10);
